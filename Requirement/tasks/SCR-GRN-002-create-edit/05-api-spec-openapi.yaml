@@ -1,0 +1,191 @@
+openapi: 3.0.3
+info:
+  title: GEO-ERP Goods Receipt Create/Edit API (SCR-GRN-002)
+  version: 1.0.0
+  description: OpenAPI 3.0.3 contract cho màn hình Tạo mới & Chỉnh sửa Phiếu Nhập Kho (REQ-GRN-004..006)
+
+paths:
+  /api/v1/goods-receipts:
+    post:
+      operationId: createGoodsReceipt
+      summary: Tạo mới phiếu nhập kho ở trạng thái DRAFT (REQ-GRN-004)
+      security: [{ bearerAuth: ["GRN_WRITE"] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateGoodsReceiptRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseGoodsReceiptDetail' }
+        '400':
+          description: Validation error (GEO-400)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '403':
+          description: Missing GRN_WRITE scope (GEO-403)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '404':
+          description: Supplier / Warehouse / Product not found (GEO-404)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '422':
+          description: Business rule violation (GEO-422)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+  /api/v1/goods-receipts/{id}:
+    put:
+      operationId: updateGoodsReceipt
+      summary: Cập nhật phiếu nhập kho ở trạng thái DRAFT (REQ-GRN-005)
+      security: [{ bearerAuth: ["GRN_WRITE"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateGoodsReceiptRequest' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseGoodsReceiptDetail' }
+        '400':
+          description: Validation error (GEO-400)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '403':
+          description: Missing GRN_WRITE scope (GEO-403)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '404':
+          description: Receipt or reference not found (GEO-404)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '409':
+          description: Optimistic lock conflict (GEO-409-LOCK)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '422':
+          description: Cannot update non-DRAFT receipt (GEO-422-STATE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+components:
+  schemas:
+    GoodsReceiptStatus:
+      type: string
+      enum: [DRAFT, CONFIRMED, CANCELLED]
+
+    GoodsReceiptItemRequest:
+      type: object
+      required: [productId, orderedQty, receivedQty, rejectedQty, unitPrice]
+      properties:
+        productId: { type: string, format: uuid }
+        orderedQty: { type: number, minimum: 0.001 }
+        receivedQty: { type: number, minimum: 0 }
+        rejectedQty: { type: number, minimum: 0 }
+        unitPrice: { type: number, minimum: 0 }
+        lotNumber: { type: string, maxLength: 64, nullable: true }
+        expiryDate: { type: string, format: date, nullable: true }
+
+    CreateGoodsReceiptRequest:
+      type: object
+      required: [supplierId, warehouseId, receiptDate, items]
+      properties:
+        referenceDocNo: { type: string, maxLength: 64, nullable: true }
+        supplierId: { type: string, format: uuid }
+        warehouseId: { type: string, format: uuid }
+        receiptDate: { type: string, format: date }
+        note: { type: string, maxLength: 500, nullable: true }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: '#/components/schemas/GoodsReceiptItemRequest' }
+
+    UpdateGoodsReceiptRequest:
+      type: object
+      required: [version, supplierId, warehouseId, receiptDate, items]
+      properties:
+        version: { type: integer, format: int64, minimum: 0 }
+        referenceDocNo: { type: string, maxLength: 64, nullable: true }
+        supplierId: { type: string, format: uuid }
+        warehouseId: { type: string, format: uuid }
+        receiptDate: { type: string, format: date }
+        note: { type: string, maxLength: 500, nullable: true }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: '#/components/schemas/GoodsReceiptItemRequest' }
+
+    GoodsReceiptItemResponse:
+      type: object
+      required: [id, productId, productSku, productName, unit, orderedQty, receivedQty, rejectedQty, unitPrice, lineTotal]
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        productSku: { type: string }
+        productName: { type: string }
+        unit: { type: string }
+        orderedQty: { type: number }
+        receivedQty: { type: number }
+        rejectedQty: { type: number }
+        unitPrice: { type: number }
+        lineTotal: { type: number }
+        lotNumber: { type: string, nullable: true }
+        expiryDate: { type: string, format: date, nullable: true }
+
+    GoodsReceiptDetailResponse:
+      type: object
+      required: [id, grnNumber, supplierId, supplierName, warehouseId, warehouseName, receiptDate, totalAmount, status, version, items, createdBy, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        grnNumber: { type: string }
+        referenceDocNo: { type: string, nullable: true }
+        supplierId: { type: string, format: uuid }
+        supplierName: { type: string }
+        warehouseId: { type: string, format: uuid }
+        warehouseName: { type: string }
+        receiptDate: { type: string, format: date }
+        note: { type: string, nullable: true }
+        totalAmount: { type: number }
+        status: { $ref: '#/components/schemas/GoodsReceiptStatus' }
+        version: { type: integer, format: int64 }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/GoodsReceiptItemResponse' }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ApiResponseGoodsReceiptDetail:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/GoodsReceiptDetailResponse' }
+
+    ApiErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        traceId: { type: string, nullable: true }

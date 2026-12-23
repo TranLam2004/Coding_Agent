@@ -1,0 +1,173 @@
+# LamT1_Agent_Coding Internal Static Scanner Rules (GEO-ERP A1-A3 Anti-Patterns + Spring/React AST Guards)
+rules:
+  # ---------------- BACKEND JAVA / SPRING BOOT (GEO-ERP A1.2, A2.3, A3.3, A3.4) ----------------
+  - id: lamt1-be-no-field-injection
+    extensions: [.java]
+    severity: error
+    ast_check: java_field_autowired
+    multiline: true
+    regex: '@Autowired\s+(?:private|protected|public)\s+[\w<>?,\s]+\s+\w+\s*;'
+    message: "[AP-BE-01] Forbidden @Autowired field injection. Use constructor injection (@RequiredArgsConstructor)."
+    fix_hint: "Declare final fields and annotate the class with @RequiredArgsConstructor."
+
+  - id: lamt1-be-no-lombok-data-on-entity
+    extensions: [.java]
+    severity: error
+    ast_check: java_lombok_data_on_entity
+    message: "[AP-BE-02] Forbidden Lombok @Data on JPA @Entity (causes LazyInitializationException & broken Set hashCode)."
+    fix_hint: "Replace @Data with @Getter, @Setter, @NoArgsConstructor on JPA @Entity classes."
+
+  - id: lamt1-be-no-entity-in-controller
+    extensions: [.java]
+    severity: error
+    ast_check: java_controller_returns_entity
+    message: "[AP-BE-03] Controller must NOT expose JPA *Entity directly; wrap response DTO in ApiResponse<T>."
+    fix_hint: "Map entity via MapStruct Mapper to *Response DTO and return ApiResponse.success(dto)."
+
+  - id: lamt1-be-no-float-money
+    extensions: [.java]
+    severity: error
+    ast_check: java_float_money_field
+    message: "[AP-BE-03] Forbidden double/float for monetary or total amount fields; use BigDecimal."
+    fix_hint: "Change field type to java.math.BigDecimal with HALF_UP rounding."
+
+  - id: lamt1-be-no-deprecated-common-v32
+    extensions: [.java]
+    severity: error
+    regex: '\b(?:LegacyResponse|GeoException|GeoPageResult)\b|\.setDeleted\s*\(\s*true\s*\)'
+    message: "[AP-BE-04 / A3.3] Forbidden deprecated geo-common v3.2 API (LegacyResponse, GeoException, GeoPageResult, setDeleted)."
+    fix_hint: "Use v3.4.2 APIs: ApiResponse.success(), GeoBusinessException(GeoErrorCode.*), PageResponse.from(), entity.markDeleted(...)."
+
+  - id: lamt1-be-no-audit-self-invocation
+    extensions: [.java]
+    severity: error
+    ast_check: java_audit_self_invocation
+    message: "[A3.4 KI-01] @GeoAuditLog self-invocation bypasses Spring AOP proxy (and injecting ApplicationContext in @Service is forbidden)."
+    fix_hint: "Move @GeoAuditLog to public entry-point method or extract target method into a separate Spring bean."
+
+  - id: lamt1-be-native-query-soft-delete
+    extensions: [.java]
+    severity: error
+    ast_check: java_native_query_missing_soft_delete
+    message: "[A3.4 KI-02] @Query(nativeQuery = true) bypasses @SQLRestriction; must explicitly filter 'deleted_at IS NULL'."
+    fix_hint: "Prefer JPQL or add explicit 'WHERE deleted_at IS NULL' (and test soft-delete isolation)."
+
+  - id: lamt1-be-no-private-transactional
+    extensions: [.java]
+    severity: error
+    ast_check: java_private_transactional
+    message: "Spring @Transactional on a private method is silently ignored by AOP proxies."
+    fix_hint: "Make the transactional entry-point method public on a managed Spring bean."
+
+  - id: lamt1-be-no-mutable-singleton-field
+    extensions: [.java]
+    severity: error
+    ast_check: java_mutable_singleton_field
+    message: "Non-final mutable field (SimpleDateFormat/HashMap/ArrayList) inside Spring singleton bean is not thread-safe."
+    fix_hint: "Use immutable java.time.format.DateTimeFormatter, local variables, or ConcurrentHashMap."
+
+  - id: lamt1-be-layer-import-guard
+    extensions: [.java]
+    files: ["**/controller/**"]
+    severity: error
+    regex: '^\s*import\s+[\w.]*\.(?:repository|entity)\.'
+    message: "[A1.2] Clean Architecture violation: Controller layer must not import repository or entity packages directly."
+    fix_hint: "Depend only on Service interfaces and Request/Response DTOs in Controllers."
+
+  - id: lamt1-be-no-internal-common-import
+    extensions: [.java]
+    severity: error
+    regex: '^\s*import\s+com\.geo\.common\.internal\.'
+    message: "[A2.4 / A3] Forbidden import of com.geo.common.internal.* (internal framework implementation)."
+    fix_hint: "Use only public APIs declared in A3/01-common-public-api.md."
+
+  - id: lamt1-be-no-java-util-date
+    extensions: [.java]
+    severity: error
+    regex: '\bnew\s+Date\s*\(\s*\)'
+    message: "[A2.4 / A4.2] Forbidden legacy java.util.Date (`new Date()`) for business timestamps; use java.time.Instant (UTC)."
+    fix_hint: "Replace with Instant.now() or LocalDate.now(ZoneOffset.UTC)."
+
+  - id: lamt1-be-no-select-star
+    extensions: [.java]
+    severity: error
+    regex: '(?i)SELECT\s+\*\s+FROM'
+    message: "Forbidden SELECT * query. Explicitly project required columns."
+    fix_hint: "Replace SELECT * with explicit column list or DTO projection."
+
+  - id: lamt1-be-no-sysout
+    extensions: [.java]
+    severity: error
+    regex: 'System\.(?:out|err)\.print'
+    message: "Forbidden System.out/err logging. Use SLF4J @Slf4j logger."
+    fix_hint: "Replace with log.info(...) or log.error(...)."
+
+  - id: lamt1-be-no-empty-catch
+    extensions: [.java]
+    severity: error
+    ast_check: java_empty_catch
+    multiline: true
+    regex: 'catch\s*\([^)]+\)\s*\{\s*(?://[^\n]*\s*)?\}'
+    message: "Forbidden empty catch block swallowing exceptions."
+    fix_hint: "Log with traceId or wrap into GeoBusinessException."
+
+  # ---------------- FRONTEND REACT / TYPESCRIPT (GEO-ERP A2.3 + React AST Guards) ----------------
+  - id: lamt1-fe-no-any-type
+    extensions: [.ts, .tsx]
+    severity: error
+    ast_check: ts_any_type
+    regex: ':\s*any\b|<any>|as\s+any\b'
+    message: "[AP-FE-02] Forbidden TypeScript 'any' type. Use strict interfaces from generated api-types.ts."
+    fix_hint: "Replace 'any' with explicit DTO type or 'unknown' with type narrowing."
+
+  - id: lamt1-fe-no-raw-fetch
+    extensions: [.ts, .tsx]
+    ignores: ["**/__tests__/**", "**/*.test.*", "**/*.spec.*"]
+    severity: error
+    regex: '\bfetch\s*\('
+    message: "[AP-FE-01] Forbidden direct fetch() call; use shared httpClient + generated API client with TanStack Query hooks."
+    fix_hint: "Use createApiClient(httpClient) wrapped in useQuery/useMutation hooks."
+
+  - id: lamt1-fe-no-hardcoded-jsx-text
+    extensions: [.tsx]
+    ignores: ["**/__tests__/**", "**/*.test.*", "**/*.spec.*"]
+    severity: error
+    ast_check: tsx_hardcoded_jsx_text
+    message: "[AP-FE-02] Hardcoded UI text detected in JSX; use react-i18next t('...') with vi.json & en.json keys."
+    fix_hint: "Replace literal JSX label with {t('namespace.key')} and add translations to vi.json and en.json."
+
+  - id: lamt1-fe-no-console-log
+    extensions: [.ts, .tsx]
+    ignores: ["**/__tests__/**", "**/*.test.*", "**/*.spec.*"]
+    severity: error
+    ast_check: ts_console_outside_catch
+    message: "Forbidden console.log/debug/warn (or console.error outside catch block) in production Frontend code."
+    fix_hint: "Remove debug console statement or handle error cleanly inside catch / ErrorBoundary."
+
+  - id: lamt1-fe-no-dangerous-html
+    extensions: [.ts, .tsx]
+    severity: error
+    regex: 'dangerouslySetInnerHTML'
+    message: "Forbidden dangerouslySetInnerHTML (XSS risk)."
+    fix_hint: "Render sanitized React elements instead."
+
+  - id: lamt1-fe-no-jsx-numeric-short-circuit
+    extensions: [.tsx]
+    severity: error
+    ast_check: tsx_jsx_numeric_short_circuit
+    message: "JSX numeric short-circuit (*.length && <Comp/>) renders literal '0' when empty."
+    fix_hint: "Use explicit boolean check: {items.length > 0 ? <Comp/> : null}."
+
+  - id: lamt1-fe-no-await-in-promise-all
+    extensions: [.ts, .tsx]
+    severity: error
+    ast_check: ts_await_in_promise_all
+    message: "Direct 'await' inside Promise.all([...]) serializes calls instead of running them in parallel."
+    fix_hint: "Pass Promises directly into Promise.all([fnA(), fnB()]) without inner await."
+
+  - id: lamt1-fe-no-nested-links
+    extensions: [.tsx]
+    severity: error
+    ast_check: tsx_nested_links
+    message: "Nested interactive links (<a> / <Link> inside <a> / <Link>) cause React hydration and accessibility errors."
+    fix_hint: "Flatten link structure or use a button/row click handler for secondary actions."

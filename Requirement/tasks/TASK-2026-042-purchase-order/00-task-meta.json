@@ -1,0 +1,22 @@
+{
+  "task_id": "TASK-2026-042",
+  "title": "Quản lý Đơn mua hàng (Purchase Order Management — CRUD + Submit/Approve/Cancel Workflow)",
+  "module": "purchase",
+  "risk_level": "High",
+  "risk_rationale": "Liên quan đến trạng thái tài chính (totalAmount), phê duyệt phân quyền (PO_APPROVE), optimistic locking và 2 bảng DB mới có khóa ngoại tới customers, warehouses, products.",
+  "owner_dev": "Nguyen Van Dev (Senior BE)",
+  "owner_fe": "Tran Thi FE (FE Lead)",
+  "owner_qa": "Le Van QA (Senior Tester)",
+  "owner_ba": "Pham Thi BA",
+  "base_branch": "develop",
+  "base_commit": "e4f89a2c1b70d3e5a9124f68c0b1d2e3f4a5b6c7",
+  "b1_required": true,
+  "requirement_ids": [
+    "REQ-PO-001",
+    "REQ-PO-002",
+    "REQ-PO-003",
+    "REQ-PO-004",
+    "REQ-PO-005",
+    "REQ-PO-006"
+  ]
+}

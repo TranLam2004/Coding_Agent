@@ -1,0 +1,81 @@
+{
+  "task_id": "TASK-2026-042",
+  "approved_by": "Nguyen Van Dev (Tech Lead)",
+  "approved_at": "2026-12-19T14:00:00Z",
+  "risk_level": "High",
+  "max_loc_per_chunk": 300,
+  "forbidden_paths": [
+    "backend/geo-common/**",
+    "frontend/src/shared/**",
+    ".github/**"
+  ],
+  "chunks": [
+    {
+      "chunk_id": "chunk-1-db",
+      "domain": "database",
+      "execution_order": 1,
+      "parallel_group": "contract",
+      "estimated_loc": 110,
+      "requirement_ids": ["REQ-PO-001", "REQ-PO-004", "REQ-PO-005"],
+      "allowed_files": [
+        "backend/geo-erp-app/src/main/resources/db/migration/V202612201000__create_purchase_orders_tables.sql"
+      ]
+    },
+    {
+      "chunk_id": "chunk-2-be-core",
+      "domain": "backend",
+      "execution_order": 2,
+      "parallel_group": "impl",
+      "estimated_loc": 290,
+      "requirement_ids": ["REQ-PO-001", "REQ-PO-002", "REQ-PO-003", "REQ-PO-004", "REQ-PO-005"],
+      "allowed_files": [
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/enums/PurchaseOrderStatus.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/entity/PurchaseOrderEntity.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/entity/PurchaseOrderItemEntity.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/repository/PurchaseOrderRepository.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/repository/PoNumberSequenceRepository.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/dto/request/CreatePurchaseOrderRequest.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/dto/request/PurchaseOrderActionRequest.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/dto/response/PurchaseOrderResponse.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/mapper/PurchaseOrderMapper.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/service/PurchaseOrderService.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/service/impl/PurchaseOrderServiceImpl.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/purchase/controller/PurchaseOrderController.java"
+      ]
+    },
+    {
+      "chunk_id": "chunk-3-fe",
+      "domain": "frontend",
+      "execution_order": 2,
+      "parallel_group": "impl",
+      "estimated_loc": 285,
+      "requirement_ids": ["REQ-PO-001", "REQ-PO-002", "REQ-PO-003", "REQ-PO-004", "REQ-PO-006"],
+      "allowed_files": [
+        "frontend/src/features/purchase-order/types/purchaseOrder.types.ts",
+        "frontend/src/features/purchase-order/api/purchaseOrderApi.ts",
+        "frontend/src/features/purchase-order/hooks/usePurchaseOrders.ts",
+        "frontend/src/features/purchase-order/schemas/purchaseOrderSchema.ts",
+        "frontend/src/features/purchase-order/components/PurchaseOrderForm.tsx",
+        "frontend/src/features/purchase-order/pages/PurchaseOrderListPage.tsx",
+        "frontend/src/features/purchase-order/pages/PurchaseOrderDetailPage.tsx",
+        "frontend/src/features/purchase-order/locales/vi.json",
+        "frontend/src/features/purchase-order/locales/en.json"
+      ]
+    },
+    {
+      "chunk_id": "chunk-4-test",
+      "domain": "testing",
+      "execution_order": 2,
+      "parallel_group": "impl",
+      "estimated_loc": 295,
+      "requirement_ids": ["REQ-PO-001", "REQ-PO-002", "REQ-PO-003", "REQ-PO-004", "REQ-PO-005", "REQ-PO-006"],
+      "allowed_files": [
+        "backend/geo-erp-app/src/test/java/com/geo/erp/purchase/fixture/PurchaseOrderTestDataBuilder.java",
+        "backend/geo-erp-app/src/test/java/com/geo/erp/purchase/service/PurchaseOrderServiceTest.java",
+        "backend/geo-erp-app/src/test/java/com/geo/erp/purchase/controller/PurchaseOrderControllerIT.java",
+        "frontend/src/features/purchase-order/__tests__/PurchaseOrderForm.test.tsx",
+        "frontend/src/features/purchase-order/__tests__/PurchaseOrderListPage.test.tsx"
+      ]
+    }
+  ]
+}

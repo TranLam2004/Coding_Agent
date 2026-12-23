@@ -1,0 +1,8 @@
+# Acceptance Criteria — `SCR-GRN-001` (`GoodsReceiptListPage`)
+
+1. **[REQ-GRN-001]** Gọi `GET /api/v1/goods-receipts` với quyền `GRN_READ` trả `200 OK` đúng format `PageResponse`, không trả về bản ghi có `deleted_at IS NOT NULL`, hỗ trợ lọc kết hợp `keyword`, `status`, `supplierId`, `warehouseId`, `fromDate`–`toDate`.
+2. **[REQ-GRN-001]** Gửi `fromDate > toDate` hoặc `size > 100` hoặc `page < 0` trả về `400 Bad Request` (`GEO-400`); người dùng thiếu quyền `GRN_READ` trả về `403 Forbidden` (`GEO-403`).
+3. **[REQ-GRN-002]** Gọi `GET /api/v1/goods-receipts/summary` trả đúng số lượng theo từng trạng thái (`draftCount`, `confirmedCount`, `cancelledCount`, `totalCount`) và `confirmedValueThisMonth` chính xác 2 chữ số thập phân (`BigDecimal HALF_UP`, loại trừ hoàn toàn phiếu đã xóa mềm, tính theo tháng UTC).
+4. **[REQ-GRN-003]** Gọi `DELETE /api/v1/goods-receipts/{id}` với quyền `GRN_WRITE` trên phiếu `DRAFT` trả `204 No Content`, bản ghi được gán `deleted_at IS NOT NULL` (không xóa vật lý), và biến mất khỏi `GET` list / detail / summary; cho phép tạo mới phiếu khác dùng lại cùng `grn_number` (partial unique index).
+5. **[REQ-GRN-003]** Xóa phiếu ở trạng thái `CONFIRMED` hoặc `CANCELLED` trả `422 Unprocessable Entity` (`GEO-422-STATE`); xóa ID không tồn tại hoặc đã xóa mềm trả `404 Not Found` (`GEO-404`).
+6. **[REQ-GRN-001][REQ-GRN-002][REQ-GRN-003]** Trên UI `GoodsReceiptListPage`: hiển thị đủ 4 trạng thái (Loading skeleton, Empty state i18n, Error có nút Retry, Success); nút `Tạo mới`/`Sửa`/`Xóa` chỉ hiện đúng quyền & trạng thái; 100% nhãn dùng i18n `vi`/`en`; đạt keyboard navigation & `aria-label` cho nút chỉ có icon.

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "LamT1_Agent_Coding"
+version = "2.1.0"
+description = "LamT1_Agent_Coding — Enterprise Coding Agent V2.1 (2-Wave DAG, JIT Context Compiler, AST Human-Edit Lock, Defense-in-Depth Guardrails)"
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6.0"]
+
+[project.scripts]
+lamt1-agent = "lamt1_agent_coding.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["lamt1_agent_coding*"]

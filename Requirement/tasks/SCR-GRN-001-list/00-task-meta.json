@@ -1,0 +1,20 @@
+{
+  "task_id": "SCR-GRN-001",
+  "title": "Màn hình Danh sách Phiếu nhập kho (GoodsReceiptListPage + Schema Khởi tạo)",
+  "module": "inventory",
+  "screen_id": "SCR-GRN-001",
+  "risk_level": "Medium",
+  "risk_rationale": "Khởi tạo 3 bảng DB mới (grn_number_sequences, goods_receipts, goods_receipt_items) có khóa ngoại tới customers, warehouses, products; yêu cầu phân trang, soft-delete isolation và phân quyền GRN_READ / GRN_WRITE.",
+  "owner_dev": "Nguyen Van Dev (BE)",
+  "owner_fe": "Tran Thi FE (FE)",
+  "owner_qa": "Le Van QA (QA)",
+  "owner_ba": "Pham Thi BA",
+  "base_branch": "develop",
+  "base_commit": "e4f89a2c1b70d3e5a9124f68c0b1d2e3f4a5b6c7",
+  "b1_required": true,
+  "requirement_ids": [
+    "REQ-GRN-001",
+    "REQ-GRN-002",
+    "REQ-GRN-003"
+  ]
+}

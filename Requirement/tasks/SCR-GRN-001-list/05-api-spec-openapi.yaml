@@ -1,0 +1,149 @@
+openapi: 3.0.3
+info:
+  title: GEO-ERP Goods Receipt List API (SCR-GRN-001)
+  version: 1.0.0
+  description: OpenAPI 3.0.3 contract cho màn hình Danh sách Phiếu Nhập Kho (REQ-GRN-001..003)
+
+paths:
+  /api/v1/goods-receipts:
+    get:
+      operationId: searchGoodsReceipts
+      summary: Tìm kiếm & phân trang danh sách phiếu nhập kho (REQ-GRN-001)
+      security: [{ bearerAuth: ["GRN_READ"] }]
+      parameters:
+        - { name: keyword, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/GoodsReceiptStatus' } }
+        - { name: supplierId, in: query, schema: { type: string, format: uuid } }
+        - { name: warehouseId, in: query, schema: { type: string, format: uuid } }
+        - { name: fromDate, in: query, schema: { type: string, format: date } }
+        - { name: toDate, in: query, schema: { type: string, format: date } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseGoodsReceiptPage' }
+        '400':
+          description: Invalid filter range or pagination (GEO-400)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '403':
+          description: Missing GRN_READ scope (GEO-403)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+  /api/v1/goods-receipts/summary:
+    get:
+      operationId: getGoodsReceiptSummary
+      summary: Thống kê KPI nhanh theo trạng thái phiếu nhập kho (REQ-GRN-002)
+      security: [{ bearerAuth: ["GRN_READ"] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseGoodsReceiptSummary' }
+        '403':
+          description: Missing GRN_READ scope (GEO-403)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+  /api/v1/goods-receipts/{id}:
+    delete:
+      operationId: deleteDraftGoodsReceipt
+      summary: Xóa mềm phiếu nhập kho ở trạng thái DRAFT (REQ-GRN-003)
+      security: [{ bearerAuth: ["GRN_WRITE"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204':
+          description: Soft-deleted successfully
+        '403':
+          description: Missing GRN_WRITE scope (GEO-403)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '404':
+          description: Not found or already deleted (GEO-404)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '422':
+          description: Cannot delete non-DRAFT receipt (GEO-422-STATE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+components:
+  schemas:
+    GoodsReceiptStatus:
+      type: string
+      enum: [DRAFT, CONFIRMED, CANCELLED]
+
+    GoodsReceiptSummaryResponse:
+      type: object
+      required: [id, grnNumber, supplierId, supplierName, warehouseId, warehouseName, receiptDate, totalAmount, itemCount, status, version, createdBy, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        grnNumber: { type: string }
+        referenceDocNo: { type: string, nullable: true }
+        supplierId: { type: string, format: uuid }
+        supplierName: { type: string }
+        warehouseId: { type: string, format: uuid }
+        warehouseName: { type: string }
+        receiptDate: { type: string, format: date }
+        totalAmount: { type: number }
+        itemCount: { type: integer }
+        status: { $ref: '#/components/schemas/GoodsReceiptStatus' }
+        version: { type: integer, format: int64 }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    GoodsReceiptKpiResponse:
+      type: object
+      required: [totalCount, draftCount, confirmedCount, cancelledCount, confirmedValueThisMonth]
+      properties:
+        totalCount: { type: integer, format: int64 }
+        draftCount: { type: integer, format: int64 }
+        confirmedCount: { type: integer, format: int64 }
+        cancelledCount: { type: integer, format: int64 }
+        confirmedValueThisMonth: { type: number }
+
+    PageGoodsReceiptSummary:
+      type: object
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/GoodsReceiptSummaryResponse' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+
+    ApiResponseGoodsReceiptPage:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/PageGoodsReceiptSummary' }
+
+    ApiResponseGoodsReceiptSummary:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/GoodsReceiptKpiResponse' }
+
+    ApiErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        traceId: { type: string, nullable: true }

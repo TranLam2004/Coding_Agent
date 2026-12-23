@@ -1,0 +1,17 @@
+{
+  "task_id": "TASK-2026-045",
+  "title": "Bổ sung phân loại danh mục (category) và bộ lọc theo danh mục cho Sản phẩm (Product)",
+  "module": "inventory",
+  "risk_level": "Low",
+  "risk_rationale": "Chỉ thêm 1 cột nullable có default vào bảng products và bổ sung bộ lọc tùy chọn trên API/UI tìm kiếm hiện có, không thay đổi luồng trạng thái hay logic tài chính.",
+  "owner_dev": "Nguyen Van Dev",
+  "owner_fe": "Tran Thi FE",
+  "owner_ba": "Pham Thi BA",
+  "base_branch": "develop",
+  "base_commit": "e4f89a2c1b70d3e5a9124f68c0b1d2e3f4a5b6c7",
+  "b1_required": false,
+  "requirement_ids": [
+    "REQ-PRD-010",
+    "REQ-PRD-011"
+  ]
+}

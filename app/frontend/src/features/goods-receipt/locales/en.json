@@ -1,0 +1,61 @@
+{
+  "pages": {
+    "listTitle": "Goods Receipt Management"
+  },
+  "kpi": {
+    "total": "Total",
+    "draft": "Draft (DRAFT)",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "monthValue": "This Month Value"
+  },
+  "filters": {
+    "keywordPlaceholder": "Search GRN / ref doc / supplier...",
+    "status": "Status",
+    "supplier": "Supplier",
+    "warehouse": "Warehouse",
+    "receiptDateRange": "From - To Date",
+    "search": "Search",
+    "reset": "Reset"
+  },
+  "fields": {
+    "grnNumber": "GRN Number",
+    "referenceDocNo": "Reference Doc",
+    "supplier": "Supplier",
+    "warehouse": "Warehouse",
+    "receiptDate": "Receipt Date",
+    "totalAmount": "Total Amount",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "CONFIRMED": "Confirmed",
+    "CANCELLED": "Cancelled"
+  },
+  "actions": {
+    "create": "Create Goods Receipt",
+    "view": "View detail",
+    "edit": "Edit",
+    "delete": "Delete",
+    "retry": "Retry"
+  },
+  "list": {
+    "empty": "No goods receipts found",
+    "errorTitle": "Unable to load goods receipts",
+    "traceId": "Trace ID"
+  },
+  "deleteModal": {
+    "title": "Confirm delete draft receipt",
+    "description": "Are you sure you want to soft-delete goods receipt {{grnNumber}}?"
+  },
+  "messages": {
+    "deleteSuccess": "Draft goods receipt deleted successfully",
+    "deleteError": "Failed to delete goods receipt"
+  },
+  "validation": {
+    "keywordMax": "Keyword must not exceed 100 characters",
+    "invalidUuid": "Invalid identifier format",
+    "invalidDateRange": "From date must not be after to date"
+  }
+}

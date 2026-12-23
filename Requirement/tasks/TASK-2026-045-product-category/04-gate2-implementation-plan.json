@@ -1,0 +1,44 @@
+{
+  "task_id": "TASK-2026-045",
+  "approved_by": "Nguyen Van Dev (Tech Lead)",
+  "approved_at": "2026-12-20T10:30:00Z",
+  "risk_level": "Low",
+  "max_loc_per_chunk": 300,
+  "forbidden_paths": [
+    "backend/geo-common/**",
+    "frontend/src/shared/**"
+  ],
+  "chunks": [
+    {
+      "chunk_id": "chunk-1-db",
+      "domain": "database",
+      "execution_order": 1,
+      "estimated_loc": 20,
+      "requirement_ids": ["REQ-PRD-010"],
+      "allowed_files": [
+        "backend/geo-erp-app/src/main/resources/db/migration/V202612201400__add_category_to_products.sql"
+      ]
+    },
+    {
+      "chunk_id": "chunk-2-be-fe-test",
+      "domain": "fullstack-low-risk",
+      "execution_order": 2,
+      "estimated_loc": 140,
+      "requirement_ids": ["REQ-PRD-010", "REQ-PRD-011"],
+      "allowed_files": [
+        "backend/geo-erp-app/src/main/java/com/geo/erp/inventory/enums/ProductCategory.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/inventory/entity/ProductEntity.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/inventory/repository/ProductRepository.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/inventory/dto/request/CreateProductRequest.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/inventory/dto/response/ProductResponse.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/inventory/service/impl/ProductServiceImpl.java",
+        "backend/geo-erp-app/src/main/java/com/geo/erp/inventory/controller/ProductController.java",
+        "backend/geo-erp-app/src/test/java/com/geo/erp/inventory/service/ProductServiceTest.java",
+        "frontend/src/features/inventory/types/product.types.ts",
+        "frontend/src/features/inventory/pages/ProductListPage.tsx",
+        "frontend/src/features/inventory/locales/vi.json",
+        "frontend/src/features/inventory/locales/en.json"
+      ]
+    }
+  ]
+}

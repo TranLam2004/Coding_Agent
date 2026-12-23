@@ -1,0 +1,36 @@
+# Runtime workspace (auto-created on demand)
+.ai/workspace/
+
+# Python caches & packaging artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local caches, logs & secrets
+*.sqlite
+*.sqlite3
+*.db
+*.log
+.env
+.env.*
+*.p12
+*.pfx
+*.jks
+*.pem
+*.key
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db

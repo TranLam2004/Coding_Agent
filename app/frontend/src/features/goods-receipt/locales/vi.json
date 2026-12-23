@@ -1,0 +1,61 @@
+{
+  "pages": {
+    "listTitle": "Quản lý Phiếu nhập kho"
+  },
+  "kpi": {
+    "total": "Tổng số",
+    "draft": "Nháp (DRAFT)",
+    "confirmed": "Đã xác nhận",
+    "cancelled": "Đã hủy",
+    "monthValue": "Giá trị tháng"
+  },
+  "filters": {
+    "keywordPlaceholder": "Tìm mã phiếu / chứng từ / NCC...",
+    "status": "Trạng thái",
+    "supplier": "Nhà cung cấp",
+    "warehouse": "Kho nhập",
+    "receiptDateRange": "Từ ngày - Đến ngày",
+    "search": "Tìm kiếm",
+    "reset": "Đặt lại"
+  },
+  "fields": {
+    "grnNumber": "Mã phiếu",
+    "referenceDocNo": "Số tham chiếu",
+    "supplier": "Nhà cung cấp",
+    "warehouse": "Kho nhập",
+    "receiptDate": "Ngày nhập",
+    "totalAmount": "Tổng tiền",
+    "status": "Trạng thái",
+    "actions": "Hành động"
+  },
+  "status": {
+    "DRAFT": "Nháp",
+    "CONFIRMED": "Đã xác nhận",
+    "CANCELLED": "Đã hủy"
+  },
+  "actions": {
+    "create": "Tạo phiếu nhập",
+    "view": "Xem chi tiết",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "retry": "Thử lại"
+  },
+  "list": {
+    "empty": "Chưa có phiếu nhập kho nào",
+    "errorTitle": "Không thể tải danh sách phiếu nhập kho",
+    "traceId": "Mã tra cứu"
+  },
+  "deleteModal": {
+    "title": "Xác nhận xóa phiếu nháp",
+    "description": "Bạn có chắc chắn muốn xóa mềm phiếu nhập kho {{grnNumber}}?"
+  },
+  "messages": {
+    "deleteSuccess": "Đã xóa mềm phiếu nhập kho thành công",
+    "deleteError": "Xóa phiếu nhập kho thất bại"
+  },
+  "validation": {
+    "keywordMax": "Từ khóa tối đa 100 ký tự",
+    "invalidUuid": "Định dạng mã không hợp lệ",
+    "invalidDateRange": "Ngày bắt đầu không được lớn hơn ngày kết thúc"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "mode": "monorepo",
+  "default_repo": "main",
+  "repos": {
+    "main": {
+      "path": "../app",
+      "base_branch": "develop",
+      "backend_dir": "backend",
+      "frontend_dir": "frontend",
+      "project_package_prefix": "com.geo.erp",
+      "common_paths": ["backend/geo-common", "frontend/src/shared"],
+      "build_commands": {
+        "be_inner": "./mvnw test-compile checkstyle:check",
+        "be_unit": "./mvnw test -Dtest=*Test,*ArchTest",
+        "be_it": "./mvnw verify -Dtest=*IT",
+        "be_coverage": "mvn clean verify -pl geo-erp-app -am",
+        "fe_inner": "npm run typecheck && npm run lint",
+        "fe_unit": "npm run test -- --run",
+        "fe_coverage": "npm run test:coverage",
+        "e2e": "npm run test:e2e"
+      }
+    }
+  },
+  "multi_repo_example": {
+    "mode": "multi-repo",
+    "repos": {
+      "backend": { "path": "../geo-erp-be", "base_branch": "develop" },
+      "frontend": { "path": "../geo-erp-fe", "base_branch": "develop" },
+      "common": { "path": "../geo-common", "read_only": true }
+    }
+  }
+}

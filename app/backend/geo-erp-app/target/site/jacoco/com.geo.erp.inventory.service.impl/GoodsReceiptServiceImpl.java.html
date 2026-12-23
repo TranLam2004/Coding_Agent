@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="vi"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GoodsReceiptServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">geo-erp-app</a> &gt; <a href="index.source.html" class="el_package">com.geo.erp.inventory.service.impl</a> &gt; <span class="el_source">GoodsReceiptServiceImpl.java</span></div><h1>GoodsReceiptServiceImpl.java</h1><pre class="source lang-java linenums">package com.geo.erp.inventory.service.impl;
+
+import com.geo.common.api.audit.GeoAuditLog;
+import com.geo.common.api.exception.GeoBusinessException;
+import com.geo.common.api.exception.GeoErrorCode;
+import com.geo.common.api.security.GeoSecurityContext;
+import com.geo.common.api.web.PageResponse;
+import com.geo.erp.inventory.dto.request.GoodsReceiptSearchCriteria;
+import com.geo.erp.inventory.dto.response.GoodsReceiptKpiResponse;
+import com.geo.erp.inventory.dto.response.GoodsReceiptSummaryResponse;
+import com.geo.erp.inventory.entity.GoodsReceiptEntity;
+import com.geo.erp.inventory.enums.GoodsReceiptStatus;
+import com.geo.erp.inventory.mapper.GoodsReceiptMapper;
+import com.geo.erp.inventory.repository.GoodsReceiptRepository;
+import com.geo.erp.inventory.repository.GoodsReceiptRepository.KpiProjection;
+import com.geo.erp.inventory.repository.GoodsReceiptRepository.SummaryRowProjection;
+import com.geo.erp.inventory.service.GoodsReceiptService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
+import java.util.UUID;
+
+<span class="fc" id="L31">@Slf4j</span>
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class GoodsReceiptServiceImpl implements GoodsReceiptService {
+
+    private static final int MAX_KEYWORD_LENGTH = 100;
+    private static final int MAX_PAGE_SIZE = 100;
+
+    private final GoodsReceiptRepository goodsReceiptRepository;
+    private final GoodsReceiptMapper goodsReceiptMapper;
+
+    // @req(REQ-GRN-001)
+    @Override
+    public PageResponse&lt;GoodsReceiptSummaryResponse&gt; search(GoodsReceiptSearchCriteria criteria, int page, int size) {
+<span class="fc" id="L46">        validatePagination(page, size);</span>
+<span class="fc" id="L47">        validateDateRange(criteria);</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        String likeKeyword = normalizeAndEscapeKeyword(criteria == null ? null : criteria.keyword());</span>
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">        String statusValue = criteria == null || criteria.status() == null ? null : criteria.status().name();</span>
+<span class="fc" id="L50">        Pageable pageable = PageRequest.of(page, size);</span>
+
+<span class="fc" id="L52">        Page&lt;SummaryRowProjection&gt; result = goodsReceiptRepository.searchActiveSummaries(</span>
+                likeKeyword,
+                statusValue,
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                criteria == null ? null : criteria.supplierId(),</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                criteria == null ? null : criteria.warehouseId(),</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">                criteria == null ? null : criteria.fromDate(),</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                criteria == null ? null : criteria.toDate(),</span>
+                pageable
+        );
+<span class="fc" id="L61">        return PageResponse.from(result.map(goodsReceiptMapper::toSummaryResponse));</span>
+    }
+
+    // @req(REQ-GRN-002)
+    @Override
+    public GoodsReceiptKpiResponse getSummary() {
+<span class="fc" id="L67">        YearMonth currentUtcMonth = YearMonth.from(Instant.now().atOffset(ZoneOffset.UTC));</span>
+<span class="fc" id="L68">        Instant monthStart = currentUtcMonth.atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();</span>
+<span class="fc" id="L69">        Instant nextMonthStart = currentUtcMonth.plusMonths(1).atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();</span>
+<span class="fc" id="L70">        KpiProjection projection = goodsReceiptRepository.fetchActiveKpiSummary(monthStart, nextMonthStart);</span>
+<span class="fc" id="L71">        return goodsReceiptMapper.toKpiResponse(projection);</span>
+    }
+
+    // @req(REQ-GRN-003)
+    @Override
+    @Transactional
+    @GeoAuditLog(action = &quot;GRN_DELETE_DRAFT&quot;, resource = &quot;GoodsReceipt&quot;)
+    public void deleteDraft(UUID id) {
+<span class="fc" id="L79">        GoodsReceiptEntity entity = goodsReceiptRepository.findById(id)</span>
+<span class="fc" id="L80">                .orElseThrow(() -&gt; new GeoBusinessException(GeoErrorCode.RESOURCE_NOT_FOUND, &quot;GoodsReceipt&quot;, id));</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (entity.getStatus() != GoodsReceiptStatus.DRAFT) {</span>
+<span class="fc" id="L82">            throw new GeoBusinessException(</span>
+                    GeoErrorCode.INVALID_STATE_TRANSITION,
+                    &quot;GoodsReceipt&quot;,
+<span class="fc" id="L85">                    entity.getStatus(),</span>
+                    &quot;DELETED&quot;
+            );
+        }
+<span class="fc" id="L89">        String actorId = GeoSecurityContext.currentUserId();</span>
+<span class="fc" id="L90">        entity.markDeleted(actorId);</span>
+<span class="fc" id="L91">        goodsReceiptRepository.save(entity);</span>
+<span class="fc" id="L92">        log.info(&quot;Soft-deleted draft goods receipt id={} grnNumber={} actor={}&quot;,</span>
+<span class="fc" id="L93">                entity.getId(), entity.getGrnNumber(), actorId);</span>
+<span class="fc" id="L94">    }</span>
+
+    private void validatePagination(int page, int size) {
+<span class="pc bpc" id="L97" title="1 of 6 branches missed.">        if (page &lt; 0 || size &lt; 1 || size &gt; MAX_PAGE_SIZE) {</span>
+<span class="fc" id="L98">            throw new GeoBusinessException(</span>
+                    GeoErrorCode.VALIDATION_FAILED,
+                    &quot;Pagination must satisfy page &gt;= 0 and 1 &lt;= size &lt;= &quot; + MAX_PAGE_SIZE
+            );
+        }
+<span class="fc" id="L103">    }</span>
+
+    private void validateDateRange(GoodsReceiptSearchCriteria criteria) {
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (criteria == null) {</span>
+<span class="nc" id="L107">            return;</span>
+        }
+<span class="fc bfc" id="L109" title="All 4 branches covered.">        if (criteria.fromDate() != null &amp;&amp; criteria.toDate() != null</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">                &amp;&amp; criteria.fromDate().isAfter(criteria.toDate())) {</span>
+<span class="fc" id="L111">            throw new GeoBusinessException(</span>
+                    GeoErrorCode.VALIDATION_FAILED,
+                    &quot;fromDate must not be after toDate&quot;
+            );
+        }
+<span class="fc" id="L116">    }</span>
+
+    private String normalizeAndEscapeKeyword(String rawKeyword) {
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">        if (rawKeyword == null) {</span>
+<span class="nc" id="L120">            return null;</span>
+        }
+<span class="fc" id="L122">        String trimmed = rawKeyword.trim();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (trimmed.isEmpty()) {</span>
+<span class="fc" id="L124">            return null;</span>
+        }
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (trimmed.length() &gt; MAX_KEYWORD_LENGTH) {</span>
+<span class="fc" id="L127">            throw new GeoBusinessException(</span>
+                    GeoErrorCode.VALIDATION_FAILED,
+                    &quot;keyword length must not exceed &quot; + MAX_KEYWORD_LENGTH
+            );
+        }
+<span class="fc" id="L132">        String escaped = trimmed</span>
+<span class="fc" id="L133">                .replace(&quot;\\&quot;, &quot;\\\\&quot;)</span>
+<span class="fc" id="L134">                .replace(&quot;%&quot;, &quot;\\%&quot;)</span>
+<span class="fc" id="L135">                .replace(&quot;_&quot;, &quot;\\_&quot;);</span>
+<span class="fc" id="L136">        return &quot;%&quot; + escaped + &quot;%&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

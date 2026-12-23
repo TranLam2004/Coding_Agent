@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="vi"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GoodsReceiptController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">geo-erp-app</a> &gt; <a href="index.source.html" class="el_package">com.geo.erp.inventory.controller</a> &gt; <span class="el_source">GoodsReceiptController.java</span></div><h1>GoodsReceiptController.java</h1><pre class="source lang-java linenums">package com.geo.erp.inventory.controller;
+
+import com.geo.common.api.web.ApiResponse;
+import com.geo.common.api.web.PageResponse;
+import com.geo.erp.inventory.dto.request.GoodsReceiptSearchCriteria;
+import com.geo.erp.inventory.dto.response.GoodsReceiptKpiResponse;
+import com.geo.erp.inventory.dto.response.GoodsReceiptSummaryResponse;
+import com.geo.erp.inventory.enums.GoodsReceiptStatus;
+import com.geo.erp.inventory.service.GoodsReceiptService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+@RestController
+@RequestMapping(&quot;/api/v1/goods-receipts&quot;)
+@RequiredArgsConstructor
+public class GoodsReceiptController {
+
+    private final GoodsReceiptService goodsReceiptService;
+
+    // @req(REQ-GRN-001)
+    @GetMapping
+    @PreAuthorize(&quot;hasAuthority('GRN_READ')&quot;)
+    public ApiResponse&lt;PageResponse&lt;GoodsReceiptSummaryResponse&gt;&gt; search(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) GoodsReceiptStatus status,
+            @RequestParam(required = false) UUID supplierId,
+            @RequestParam(required = false) UUID warehouseId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+            @RequestParam(defaultValue = &quot;0&quot;) int page,
+            @RequestParam(defaultValue = &quot;20&quot;) int size
+    ) {
+<span class="nc" id="L45">        GoodsReceiptSearchCriteria criteria = new GoodsReceiptSearchCriteria(</span>
+                keyword, status, supplierId, warehouseId, fromDate, toDate
+        );
+<span class="nc" id="L48">        return ApiResponse.success(goodsReceiptService.search(criteria, page, size));</span>
+    }
+
+    // @req(REQ-GRN-002)
+    @GetMapping(&quot;/summary&quot;)
+    @PreAuthorize(&quot;hasAuthority('GRN_READ')&quot;)
+    public ApiResponse&lt;GoodsReceiptKpiResponse&gt; getSummary() {
+<span class="nc" id="L55">        return ApiResponse.success(goodsReceiptService.getSummary());</span>
+    }
+
+    // @req(REQ-GRN-003)
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize(&quot;hasAuthority('GRN_WRITE')&quot;)
+    public void deleteDraft(@PathVariable UUID id) {
+<span class="nc" id="L63">        goodsReceiptService.deleteDraft(id);</span>
+<span class="nc" id="L64">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

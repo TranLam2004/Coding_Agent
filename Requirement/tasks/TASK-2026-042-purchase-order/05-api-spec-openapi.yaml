@@ -1,0 +1,291 @@
+openapi: 3.0.3
+info:
+  title: GEO-ERP Purchase Order API
+  version: 1.1.0
+  description: OpenAPI 3.0 Contract đầy đủ cho TASK-2026-042 (REQ-PO-001..005, đã cập nhật Q-01..Q-04)
+
+paths:
+  /api/v1/purchase-orders:
+    post:
+      operationId: createPurchaseOrder
+      summary: Tạo mới đơn mua hàng ở trạng thái DRAFT (REQ-PO-001)
+      security: [{ bearerAuth: ["PO_WRITE"] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePurchaseOrderRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponsePurchaseOrderDetail' }
+        '400':
+          description: Validation error (GEO-400)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '404':
+          description: Supplier / Warehouse / Product not found (GEO-404)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+    get:
+      operationId: searchPurchaseOrders
+      summary: Tìm kiếm & phân trang đơn mua hàng (REQ-PO-002)
+      security: [{ bearerAuth: ["PO_READ"] }]
+      parameters:
+        - { name: keyword, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/PurchaseOrderStatus' } }
+        - { name: supplierId, in: query, schema: { type: string, format: uuid } }
+        - { name: warehouseId, in: query, schema: { type: string, format: uuid } }
+        - { name: fromDate, in: query, schema: { type: string, format: date } }
+        - { name: toDate, in: query, schema: { type: string, format: date } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponsePurchaseOrderPage' }
+
+  /api/v1/purchase-orders/{id}:
+    get:
+      operationId: getPurchaseOrderById
+      summary: Xem chi tiết đơn mua hàng kèm danh sách dòng hàng (REQ-PO-002)
+      security: [{ bearerAuth: ["PO_READ"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponsePurchaseOrderDetail' }
+        '404':
+          description: Not found (GEO-404)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+    put:
+      operationId: updatePurchaseOrder
+      summary: Cập nhật đơn mua hàng khi đang ở trạng thái DRAFT (REQ-PO-001, REQ-PO-005, Q-04)
+      security: [{ bearerAuth: ["PO_WRITE"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePurchaseOrderRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponsePurchaseOrderDetail' }
+        '400': { description: Validation error (GEO-400), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+        '409': { description: Optimistic lock conflict (GEO-409-LOCK), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+        '422': { description: Only DRAFT can be updated (GEO-422-STATE), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+
+  /api/v1/purchase-orders/{id}/submit:
+    post:
+      operationId: submitPurchaseOrder
+      summary: Trình duyệt DRAFT -> SUBMITTED (REQ-PO-003, REQ-PO-005)
+      security: [{ bearerAuth: ["PO_WRITE"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionedActionRequest' }
+      responses:
+        '200': { description: Submitted, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResponsePurchaseOrderDetail' } } } }
+        '409': { description: Optimistic lock conflict (GEO-409-LOCK), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+        '422': { description: Invalid state transition (GEO-422-STATE), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+
+  /api/v1/purchase-orders/{id}/approve:
+    post:
+      operationId: approvePurchaseOrder
+      summary: Phê duyệt SUBMITTED -> APPROVED (REQ-PO-003, REQ-PO-005)
+      security: [{ bearerAuth: ["PO_APPROVE"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionedActionRequest' }
+      responses:
+        '200': { description: Approved, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResponsePurchaseOrderDetail' } } } }
+        '403': { description: Creator cannot self-approve (GEO-403), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+        '409': { description: Optimistic lock conflict (GEO-409-LOCK), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+        '422': { description: Invalid state transition (GEO-422-STATE), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+
+  /api/v1/purchase-orders/{id}/cancel:
+    post:
+      operationId: cancelPurchaseOrder
+      summary: Hủy đơn DRAFT|SUBMITTED -> CANCELLED (REQ-PO-004, REQ-PO-005)
+      security: [{ bearerAuth: ["PO_WRITE"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CancelPurchaseOrderRequest' }
+      responses:
+        '200': { description: Cancelled, content: { application/json: { schema: { $ref: '#/components/schemas/ApiResponsePurchaseOrderDetail' } } } }
+        '400': { description: Missing cancelReason (GEO-400), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+        '409': { description: Optimistic lock conflict (GEO-409-LOCK), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+        '422': { description: Cannot cancel APPROVED/CANCELLED (GEO-422-STATE), content: { application/json: { schema: { $ref: '#/components/schemas/ApiErrorResponse' } } } }
+
+components:
+  schemas:
+    PurchaseOrderStatus:
+      type: string
+      enum: [DRAFT, SUBMITTED, APPROVED, CANCELLED]
+
+    PurchaseOrderItemInput:
+      type: object
+      required: [productId, quantity, unitPrice]
+      properties:
+        productId: { type: string, format: uuid }
+        quantity: { type: number, exclusiveMinimum: 0 }
+        unitPrice: { type: number, minimum: 0 }
+
+    CreatePurchaseOrderRequest:
+      type: object
+      required: [supplierId, warehouseId, expectedDeliveryDate, items]
+      properties:
+        supplierId: { type: string, format: uuid }
+        warehouseId: { type: string, format: uuid }
+        expectedDeliveryDate: { type: string, format: date }
+        note: { type: string, maxLength: 500, nullable: true }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: '#/components/schemas/PurchaseOrderItemInput' }
+
+    UpdatePurchaseOrderRequest:
+      allOf:
+        - $ref: '#/components/schemas/CreatePurchaseOrderRequest'
+        - type: object
+          required: [version]
+          properties:
+            version: { type: integer, format: int64 }
+
+    VersionedActionRequest:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer, format: int64 }
+
+    CancelPurchaseOrderRequest:
+      type: object
+      required: [version, cancelReason]
+      properties:
+        version: { type: integer, format: int64 }
+        cancelReason: { type: string, minLength: 1, maxLength: 300 }
+
+    PurchaseOrderItemResponse:
+      type: object
+      required: [id, productId, sku, productName, unit, quantity, unitPrice, lineTotal]
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        sku: { type: string }
+        productName: { type: string }
+        unit: { type: string }
+        quantity: { type: number }
+        unitPrice: { type: number }
+        lineTotal: { type: number }
+
+    PurchaseOrderSummaryResponse:
+      type: object
+      required: [id, poNumber, supplierId, supplierName, warehouseId, warehouseName, expectedDeliveryDate, status, totalAmount, version, createdAt, createdBy]
+      properties:
+        id: { type: string, format: uuid }
+        poNumber: { type: string }
+        supplierId: { type: string, format: uuid }
+        supplierName: { type: string }
+        warehouseId: { type: string, format: uuid }
+        warehouseName: { type: string }
+        expectedDeliveryDate: { type: string, format: date }
+        status: { $ref: '#/components/schemas/PurchaseOrderStatus' }
+        totalAmount: { type: number }
+        version: { type: integer, format: int64 }
+        createdAt: { type: string, format: date-time }
+        createdBy: { type: string }
+
+    PurchaseOrderDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/PurchaseOrderSummaryResponse'
+        - type: object
+          required: [items]
+          properties:
+            note: { type: string, nullable: true }
+            cancelReason: { type: string, nullable: true }
+            approvedBy: { type: string, nullable: true }
+            approvedAt: { type: string, format: date-time, nullable: true }
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/PurchaseOrderItemResponse' }
+
+    ApiResponsePurchaseOrderDetail:
+      type: object
+      required: [success, data, timestamp, traceId]
+      properties:
+        success: { type: boolean, example: true }
+        data: { $ref: '#/components/schemas/PurchaseOrderDetailResponse' }
+        error: { nullable: true }
+        timestamp: { type: string, format: date-time }
+        traceId: { type: string }
+
+    ApiResponsePurchaseOrderPage:
+      type: object
+      required: [success, data, timestamp, traceId]
+      properties:
+        success: { type: boolean, example: true }
+        data:
+          type: object
+          required: [items, page, size, totalElements, totalPages]
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/PurchaseOrderSummaryResponse' }
+            page: { type: integer }
+            size: { type: integer }
+            totalElements: { type: integer, format: int64 }
+            totalPages: { type: integer }
+        error: { nullable: true }
+        timestamp: { type: string, format: date-time }
+        traceId: { type: string }
+
+    ApiErrorResponse:
+      type: object
+      required: [success, error, timestamp, traceId]
+      properties:
+        success: { type: boolean, example: false }
+        data: { nullable: true }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: "GEO-422-STATE" }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+        timestamp: { type: string, format: date-time }
+        traceId: { type: string }

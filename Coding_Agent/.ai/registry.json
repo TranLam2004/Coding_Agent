@@ -1,0 +1,303 @@
+{
+  "version": "2.0.0",
+  "project_root_rel": "../Requirement",
+  "max_skill_lines": 350,
+  "canonical_scripts": [
+    "doc_linter.py",
+    "manifest_builder.py",
+    "common_stub_extractor.py",
+    "schema_indexer.py",
+    "context_compiler.py",
+    "human_edit_lock.py",
+    "permission_guard.py",
+    "req_trace_checker.py",
+    "verify_runner.py",
+    "output_packager.py",
+    "worktree_manager.py",
+    "merge_queue.py"
+  ],
+  "skills": {
+    "gate1-qa-analyzer": {
+      "cluster": "developer",
+      "command": "/qa",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/gate1-qa-analyzer/SKILL.md",
+      "docs": [
+        "docs/A1-architecture/01-architecture-overview.md",
+        "docs/A5-design-guide/01-design-reading-guideline.md",
+        "docs/A5-design-guide/02-business-glossary.json",
+        "docs/A5-design-guide/03-requirement-id-rules.md",
+        "governance/04-stop-and-ask-rules.md"
+      ],
+      "task_inputs": [
+        "00-task-meta.json",
+        "01-design-spec.md",
+        "02-acceptance-criteria.md",
+        "05-api-spec-openapi.yaml",
+        "06-ui-spec.md"
+      ],
+      "blocked_docs": [
+        "docs/A2-guidelines/01-coding-guideline-be.md",
+        "docs/A2-guidelines/02-coding-guideline-fe.md",
+        "docs/A6-testing/01-test-guideline.md"
+      ]
+    },
+    "gate2-planner": {
+      "cluster": "developer",
+      "command": "/plan",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/gate2-planner/SKILL.md",
+      "docs": [
+        "docs/A1-architecture/01-architecture-overview.md",
+        "docs/A1-architecture/02-package-folder-structure.md",
+        "docs/A1-architecture/03-tech-stack-versions.md",
+        "docs/A3-common-framework/01-common-public-api.md",
+        "docs/A3-common-framework/03-version-and-release-notes.md",
+        "docs/A3-common-framework/05-fe-shared-components.md",
+        "docs/A4-database/01-current-schema.sql",
+        "governance/02-definition-of-done.md",
+        "governance/03-permission-matrix.md"
+      ],
+      "task_inputs": [
+        "00-task-meta.json",
+        "01-design-spec.md",
+        "02-acceptance-criteria.md",
+        "03-gate1-qa-resolved.md",
+        "05-api-spec-openapi.yaml",
+        "06-ui-spec.md",
+        "07-db-changes.md"
+      ],
+      "blocked_docs": [
+        "docs/A2-guidelines/golden-sample-customer/be-customer-sample.md",
+        "docs/A6-testing/03-test-data-convention.md"
+      ]
+    },
+    "db-migration-generator": {
+      "cluster": "developer",
+      "command": "/gen-db",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/db-migration-generator/SKILL.md",
+      "docs": [
+        "docs/A4-database/01-current-schema.sql",
+        "docs/A4-database/02-db-conventions.md",
+        "docs/A4-database/03-migration-rules.md",
+        "docs/A2-guidelines/golden-sample-customer/db-customer-migration.sql",
+        "governance/03-permission-matrix.md"
+      ],
+      "task_inputs": [
+        "00-task-meta.json",
+        "04-gate2-implementation-plan.json",
+        "07-db-changes.md"
+      ],
+      "blocked_docs": [
+        "docs/A2-guidelines/02-coding-guideline-fe.md",
+        "docs/A3-common-framework/05-fe-shared-components.md",
+        "06-ui-spec.md"
+      ]
+    },
+    "backend-generator": {
+      "cluster": "developer",
+      "command": "/gen-be",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/backend-generator/SKILL.md",
+      "docs": [
+        "docs/A1-architecture/01-architecture-overview.md",
+        "docs/A1-architecture/02-package-folder-structure.md",
+        "docs/A1-architecture/03-tech-stack-versions.md",
+        "docs/A2-guidelines/01-coding-guideline-be.md",
+        "docs/A2-guidelines/04-lint-sonar-rules.md",
+        "docs/A2-guidelines/golden-sample-customer/be-customer-sample.md",
+        "docs/A3-common-framework/01-common-public-api.md",
+        "docs/A3-common-framework/02-usage-guide-and-samples.md",
+        "docs/A3-common-framework/03-version-and-release-notes.md",
+        "docs/A4-database/02-db-conventions.md",
+        "docs/A5-design-guide/02-business-glossary.json",
+        "docs/A5-design-guide/03-requirement-id-rules.md",
+        "governance/02-definition-of-done.md",
+        "governance/03-permission-matrix.md",
+        "governance/04-stop-and-ask-rules.md"
+      ],
+      "optional_docs": [
+        "docs/A3-common-framework/04-known-issues-workarounds.md",
+        "docs/A2-guidelines/03-anti-patterns.md"
+      ],
+      "task_inputs": [
+        "00-task-meta.json",
+        "03-gate1-qa-resolved.md",
+        "04-gate2-implementation-plan.json",
+        "05-api-spec-openapi.yaml",
+        "07-db-changes.md"
+      ],
+      "blocked_docs": [
+        "docs/A2-guidelines/02-coding-guideline-fe.md",
+        "docs/A2-guidelines/golden-sample-customer/fe-customer-sample.md",
+        "docs/A3-common-framework/05-fe-shared-components.md",
+        "06-ui-spec.md"
+      ]
+    },
+    "frontend-generator": {
+      "cluster": "developer",
+      "command": "/gen-fe",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/frontend-generator/SKILL.md",
+      "docs": [
+        "docs/A1-architecture/01-architecture-overview.md",
+        "docs/A1-architecture/02-package-folder-structure.md",
+        "docs/A1-architecture/03-tech-stack-versions.md",
+        "docs/A2-guidelines/02-coding-guideline-fe.md",
+        "docs/A2-guidelines/04-lint-sonar-rules.md",
+        "docs/A2-guidelines/golden-sample-customer/fe-customer-sample.md",
+        "docs/A3-common-framework/05-fe-shared-components.md",
+        "docs/A5-design-guide/02-business-glossary.json",
+        "docs/A5-design-guide/03-requirement-id-rules.md",
+        "governance/02-definition-of-done.md",
+        "governance/03-permission-matrix.md",
+        "governance/04-stop-and-ask-rules.md"
+      ],
+      "optional_docs": [
+        "docs/A2-guidelines/03-anti-patterns.md"
+      ],
+      "task_inputs": [
+        "00-task-meta.json",
+        "03-gate1-qa-resolved.md",
+        "04-gate2-implementation-plan.json",
+        "05-api-spec-openapi.yaml",
+        "06-ui-spec.md"
+      ],
+      "blocked_docs": [
+        "docs/A2-guidelines/01-coding-guideline-be.md",
+        "docs/A3-common-framework/01-common-public-api.md",
+        "docs/A4-database/01-current-schema.sql",
+        "docs/A4-database/03-migration-rules.md"
+      ]
+    },
+    "test-scenario-b1": {
+      "cluster": "qa",
+      "command": "/gen-scenario",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/test-scenario-b1/SKILL.md",
+      "docs": [
+        "docs/A5-design-guide/02-business-glossary.json",
+        "docs/A5-design-guide/03-requirement-id-rules.md",
+        "docs/A6-testing/01-test-guideline.md"
+      ],
+      "task_inputs": [
+        "00-task-meta.json",
+        "01-design-spec.md",
+        "02-acceptance-criteria.md",
+        "03-gate1-qa-resolved.md",
+        "05-api-spec-openapi.yaml",
+        "06-ui-spec.md",
+        "09-b1-test-scenarios.md"
+      ],
+      "blocked_docs": [
+        "docs/A4-database/03-migration-rules.md"
+      ]
+    },
+    "test-data-generator": {
+      "cluster": "qa",
+      "command": "/gen-fixture",
+      "model_tier": "flash",
+      "skill_file": ".ai/skills/test-data-generator/SKILL.md",
+      "docs": [
+        "docs/A4-database/01-current-schema.sql",
+        "docs/A6-testing/03-test-data-convention.md"
+      ],
+      "task_inputs": [
+        "00-task-meta.json",
+        "07-db-changes.md",
+        "09-b1-test-scenarios.md"
+      ],
+      "blocked_docs": [
+        "docs/A2-guidelines/01-coding-guideline-be.md",
+        "docs/A2-guidelines/02-coding-guideline-fe.md",
+        "docs/A3-common-framework/01-common-public-api.md"
+      ]
+    },
+    "test-generator": {
+      "cluster": "qa",
+      "command": "/gen-test",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/test-generator/SKILL.md",
+      "docs": [
+        "docs/A1-architecture/03-tech-stack-versions.md",
+        "docs/A2-guidelines/golden-sample-customer/test-customer-sample.md",
+        "docs/A5-design-guide/03-requirement-id-rules.md",
+        "docs/A6-testing/01-test-guideline.md",
+        "docs/A6-testing/02-test-samples.md",
+        "docs/A6-testing/03-test-data-convention.md",
+        "governance/05-build-test-commands.md"
+      ],
+      "task_inputs": [
+        "00-task-meta.json",
+        "02-acceptance-criteria.md",
+        "04-gate2-implementation-plan.json",
+        "09-b1-test-scenarios.md"
+      ],
+      "blocked_docs": [
+        "docs/A4-database/03-migration-rules.md"
+      ]
+    },
+    "conflict-resolver": {
+      "cluster": "developer",
+      "command": "internal",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/conflict-resolver/SKILL.md",
+      "docs": [
+        "docs/A1-architecture/01-architecture-overview.md",
+        "governance/03-permission-matrix.md"
+      ],
+      "task_inputs": [
+        "04-gate2-implementation-plan.json",
+        "08-current-source-context.md"
+      ],
+      "blocked_docs": [
+        "docs/A6-testing/03-test-data-convention.md"
+      ]
+    },
+    "patch-fixer": {
+      "cluster": "developer",
+      "command": "/patch",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/patch-fixer/SKILL.md",
+      "docs": [
+        "docs/A2-guidelines/01-coding-guideline-be.md",
+        "docs/A2-guidelines/02-coding-guideline-fe.md",
+        "docs/A2-guidelines/03-anti-patterns.md",
+        "docs/A3-common-framework/04-known-issues-workarounds.md",
+        "governance/03-permission-matrix.md"
+      ],
+      "task_inputs": [
+        "04-gate2-implementation-plan.json",
+        "08-current-source-context.md",
+        "11-previous-round-feedback.md"
+      ],
+      "blocked_docs": [
+        "docs/A5-design-guide/01-design-reading-guideline.md"
+      ]
+    },
+    "two-stage-reviewer": {
+      "cluster": "reviewer",
+      "command": "/review",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/two-stage-reviewer/SKILL.md",
+      "docs": [
+        "docs/A2-guidelines/03-anti-patterns.md",
+        "docs/A2-guidelines/04-lint-sonar-rules.md",
+        "docs/A3-common-framework/03-version-and-release-notes.md",
+        "docs/A5-design-guide/03-requirement-id-rules.md",
+        "governance/01-output-format.md",
+        "governance/02-definition-of-done.md",
+        "governance/03-permission-matrix.md"
+      ],
+      "task_inputs": [
+        "02-acceptance-criteria.md",
+        "03-gate1-qa-resolved.md",
+        "04-gate2-implementation-plan.json"
+      ],
+      "blocked_docs": [
+        "docs/A6-testing/03-test-data-convention.md"
+      ]
+    }
+  }
+}

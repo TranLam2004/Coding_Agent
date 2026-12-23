@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "owner": "Tech Lead",
+    "version": "1.0.0",
+    "description": "Danh sách dependency Maven và npm được phép sử dụng trong dự án GEO-ERP. Mọi thư viện ngoài danh sách này phải được Tech Lead phê duyệt trước khi thêm."
+  },
+  "backend_maven": [
+    "com.geo:geo-common-framework:3.4.2",
+    "org.springframework.boot:spring-boot-starter-web",
+    "org.springframework.boot:spring-boot-starter-data-jpa",
+    "org.springframework.boot:spring-boot-starter-validation",
+    "org.springframework.boot:spring-boot-starter-security",
+    "org.springframework.boot:spring-boot-starter-actuator",
+    "org.flywaydb:flyway-core",
+    "org.flywaydb:flyway-database-postgresql",
+    "org.postgresql:postgresql",
+    "org.mapstruct:mapstruct:1.6.2",
+    "org.mapstruct:mapstruct-processor:1.6.2",
+    "org.projectlombok:lombok:1.18.34",
+    "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0",
+    "org.springframework.boot:spring-boot-starter-test",
+    "org.testcontainers:junit-jupiter:1.20.1",
+    "org.testcontainers:postgresql:1.20.1",
+    "com.tngtech.archunit:archunit-junit5:1.3.0"
+  ],
+  "frontend_npm": [
+    "react",
+    "react-dom",
+    "react-router-dom",
+    "antd",
+    "@ant-design/icons",
+    "@tanstack/react-query",
+    "zustand",
+    "axios",
+    "react-hook-form",
+    "@hookform/resolvers",
+    "zod",
+    "i18next",
+    "react-i18next",
+    "dayjs",
+    "vitest",
+    "@testing-library/react",
+    "@testing-library/user-event",
+    "@testing-library/jest-dom",
+    "msw"
+  ],
+  "explicitly_forbidden": [
+    "org.modelmapper:modelmapper",
+    "commons-beanutils:commons-beanutils",
+    "moment",
+    "lodash",
+    "jquery"
+  ]
+}

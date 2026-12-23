@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info:
+  title: GEO-ERP Product Category Delta API
+  version: 1.0.0
+paths:
+  /api/v1/products:
+    get:
+      operationId: searchProducts
+      summary: Bổ sung query param category (REQ-PRD-011)
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ProductCategory'
+      responses:
+        '200':
+          description: PageResponse<ProductResponse> (bổ sung trường category)
+components:
+  schemas:
+    ProductCategory:
+      type: string
+      enum: [GENERAL, RAW_MATERIAL, FINISHED_GOOD, PACKAGING]
+      default: GENERAL

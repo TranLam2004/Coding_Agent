@@ -1,0 +1,15 @@
+{
+  "task_id": "TASK-2026-042",
+  "risk_level": "High",
+  "base_branch": "develop",
+  "base_commit": "e4f89a2c1b70d3e5a9124f68c0b1d2e3f4a5b6c7",
+  "generated_at": "2026-12-20T09:00:00Z",
+  "versions": {
+    "design_doc": "v2.3.1",
+    "common_framework": "3.4.2",
+    "project_guidelines": "2026.12.1"
+  },
+  "b1_test_scenario_provided": true,
+  "manual_edits_present": true,
+  "previous_feedback_round": 1
+}

@@ -1,0 +1,247 @@
+openapi: 3.0.3
+info:
+  title: GEO-ERP Goods Receipt Detail & Stock Confirm API (SCR-GRN-003)
+  version: 1.0.0
+  description: OpenAPI 3.0.3 contract cho màn hình Chi tiết, Xác nhận & Hủy Phiếu Nhập Kho (REQ-GRN-007..009)
+
+paths:
+  /api/v1/goods-receipts/{id}:
+    get:
+      operationId: getGoodsReceiptById
+      summary: Xem chi tiết phiếu nhập kho kèm danh sách dòng hàng (REQ-GRN-007)
+      security: [{ bearerAuth: ["GRN_READ"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseGoodsReceiptDetail' }
+        '403':
+          description: Missing GRN_READ scope (GEO-403)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '404':
+          description: Receipt not found or deleted (GEO-404)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+  /api/v1/goods-receipts/{id}/confirm:
+    post:
+      operationId: confirmGoodsReceipt
+      summary: Xác nhận nhập kho DRAFT -> CONFIRMED & cộng tồn kho nguyên tử (REQ-GRN-008)
+      security: [{ bearerAuth: ["GRN_CONFIRM"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionedActionRequest' }
+      responses:
+        '200':
+          description: Confirmed and stock updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseGoodsReceiptDetail' }
+        '403':
+          description: Self-confirmation or missing GRN_CONFIRM scope (GEO-403)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '404':
+          description: Not found (GEO-404)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '409':
+          description: Optimistic lock conflict (GEO-409-LOCK)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '422':
+          description: Invalid state transition (GEO-422-STATE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+  /api/v1/goods-receipts/{id}/cancel:
+    post:
+      operationId: cancelGoodsReceipt
+      summary: Hủy phiếu nhập kho ở trạng thái DRAFT (REQ-GRN-009)
+      security: [{ bearerAuth: ["GRN_WRITE"] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CancelGoodsReceiptRequest' }
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseGoodsReceiptDetail' }
+        '400':
+          description: Missing or invalid cancelReason (GEO-400)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '403':
+          description: Missing GRN_WRITE scope (GEO-403)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '404':
+          description: Not found (GEO-404)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '409':
+          description: Optimistic lock conflict (GEO-409-LOCK)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+        '422':
+          description: Cannot cancel non-DRAFT receipt (GEO-422-STATE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+  /api/v1/warehouses/{warehouseId}/stocks:
+    get:
+      operationId: getWarehouseStocks
+      summary: Tra cứu tồn kho hiện tại theo kho (REQ-GRN-007)
+      security: [{ bearerAuth: ["GRN_READ"] }]
+      parameters:
+        - { name: warehouseId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: keyword, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseWarehouseStockPage' }
+        '400':
+          description: Invalid pagination (GEO-400)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+components:
+  schemas:
+    GoodsReceiptStatus:
+      type: string
+      enum: [DRAFT, CONFIRMED, CANCELLED]
+
+    VersionedActionRequest:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer, format: int64, minimum: 0 }
+
+    CancelGoodsReceiptRequest:
+      type: object
+      required: [version, cancelReason]
+      properties:
+        version: { type: integer, format: int64, minimum: 0 }
+        cancelReason: { type: string, minLength: 1, maxLength: 300 }
+
+    GoodsReceiptItemResponse:
+      type: object
+      required: [id, productId, productSku, productName, unit, orderedQty, receivedQty, rejectedQty, shortageQty, unitPrice, lineTotal]
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        productSku: { type: string }
+        productName: { type: string }
+        unit: { type: string }
+        orderedQty: { type: number }
+        receivedQty: { type: number }
+        rejectedQty: { type: number }
+        shortageQty: { type: number }
+        unitPrice: { type: number }
+        lineTotal: { type: number }
+        lotNumber: { type: string, nullable: true }
+        expiryDate: { type: string, format: date, nullable: true }
+
+    GoodsReceiptDetailResponse:
+      type: object
+      required: [id, grnNumber, supplierId, supplierName, warehouseId, warehouseName, receiptDate, totalAmount, status, version, items, createdBy, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        grnNumber: { type: string }
+        referenceDocNo: { type: string, nullable: true }
+        supplierId: { type: string, format: uuid }
+        supplierName: { type: string }
+        warehouseId: { type: string, format: uuid }
+        warehouseName: { type: string }
+        receiptDate: { type: string, format: date }
+        note: { type: string, nullable: true }
+        cancelReason: { type: string, nullable: true }
+        totalAmount: { type: number }
+        status: { $ref: '#/components/schemas/GoodsReceiptStatus' }
+        version: { type: integer, format: int64 }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/GoodsReceiptItemResponse' }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        confirmedBy: { type: string, nullable: true }
+        confirmedAt: { type: string, format: date-time, nullable: true }
+
+    WarehouseStockResponse:
+      type: object
+      required: [warehouseId, productId, productSku, productName, unit, onHandQty, reservedQty, availableQty, version, updatedAt]
+      properties:
+        warehouseId: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        productSku: { type: string }
+        productName: { type: string }
+        unit: { type: string }
+        onHandQty: { type: number }
+        reservedQty: { type: number }
+        availableQty: { type: number }
+        version: { type: integer, format: int64 }
+        updatedAt: { type: string, format: date-time }
+
+    PageWarehouseStock:
+      type: object
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/WarehouseStockResponse' }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer, format: int64 }
+        totalPages: { type: integer }
+
+    ApiResponseGoodsReceiptDetail:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/GoodsReceiptDetailResponse' }
+
+    ApiResponseWarehouseStockPage:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean }
+        data: { $ref: '#/components/schemas/PageWarehouseStock' }
+
+    ApiErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        traceId: { type: string, nullable: true }

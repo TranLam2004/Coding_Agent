@@ -1,0 +1,18 @@
+{
+  "task_id": "",
+  "risk_level": "Medium",
+  "generated_at": "",
+  "repo_mode": "monorepo",
+  "base_commits": {
+    "main": ""
+  },
+  "versions": {
+    "design_doc": "",
+    "design_sha256": "",
+    "common_framework": "3.4.2",
+    "registry_version": "2.0.0"
+  },
+  "b1_test_scenario_provided": false,
+  "human_edits_lock_file": "",
+  "state_file": ""
+}

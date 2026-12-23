@@ -1,0 +1,58 @@
+{
+  "_meta": {
+    "owner": "BA",
+    "version": "1.0.0",
+    "description": "Từ điển ánh xạ thuật ngữ nghiệp vụ sang tên class, bảng DB và field chuẩn trong code."
+  },
+  "terms": [
+    {
+      "business_term_vi": "Đơn mua hàng",
+      "business_term_en": "Purchase Order",
+      "code_entity": "PurchaseOrderEntity",
+      "db_table": "purchase_orders",
+      "api_path": "/api/v1/purchase-orders",
+      "fe_feature": "purchase-order"
+    },
+    {
+      "business_term_vi": "Dòng hàng trong đơn mua",
+      "business_term_en": "Purchase Order Line Item",
+      "code_entity": "PurchaseOrderItemEntity",
+      "db_table": "purchase_order_items",
+      "field_name": "items"
+    },
+    {
+      "business_term_vi": "Mã đơn mua hàng",
+      "business_term_en": "PO Number",
+      "code_field": "poNumber",
+      "db_column": "po_number",
+      "format": "PO-YYYYMM-NNNN"
+    },
+    {
+      "business_term_vi": "Nhà cung cấp",
+      "business_term_en": "Supplier",
+      "code_field": "supplierId",
+      "db_column": "supplier_id",
+      "ref_table": "customers (customer_type IN ('SUPPLIER','BOTH'))"
+    },
+    {
+      "business_term_vi": "Kho nhập hàng",
+      "business_term_en": "Destination Warehouse",
+      "code_field": "warehouseId",
+      "db_column": "warehouse_id",
+      "ref_table": "warehouses"
+    },
+    {
+      "business_term_vi": "Tổng giá trị đơn hàng",
+      "business_term_en": "Total Amount",
+      "code_field": "totalAmount",
+      "db_column": "total_amount",
+      "data_type": "BigDecimal / NUMERIC(18,2)"
+    },
+    {
+      "business_term_vi": "Trạng thái đơn mua hàng",
+      "business_term_en": "PO Status",
+      "code_enum": "PurchaseOrderStatus",
+      "values": ["DRAFT", "SUBMITTED", "APPROVED", "CANCELLED"]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "task_id": "SCR-GRN-003",
+  "title": "Màn hình Chi tiết, Xác nhận nhập kho & Cập nhật tồn kho (GoodsReceiptDetailPage)",
+  "module": "inventory",
+  "screen_id": "SCR-GRN-003",
+  "risk_level": "High",
+  "risk_rationale": "Thao tác tài chính & tồn kho nguyên tử (cộng warehouse_stocks + ghi sổ cái stock_movements), phân quyền GRN_CONFIRM cấm tự xác nhận (403), Optimistic Locking @Version (409), @GeoAuditLog và 2 bảng DB mới.",
+  "owner_dev": "Nguyen Van Dev (BE)",
+  "owner_fe": "Tran Thi FE (FE)",
+  "owner_qa": "Le Van QA (QA)",
+  "owner_ba": "Pham Thi BA",
+  "base_branch": "develop",
+  "base_commit": "e4f89a2c1b70d3e5a9124f68c0b1d2e3f4a5b6c7",
+  "b1_required": true,
+  "requirement_ids": [
+    "REQ-GRN-007",
+    "REQ-GRN-008",
+    "REQ-GRN-009"
+  ]
+}

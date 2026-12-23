@@ -1,0 +1,20 @@
+{
+  "task_id": "SCR-GRN-002",
+  "title": "Màn hình Tạo mới & Chỉnh sửa Phiếu nhập kho (GoodsReceiptFormPage)",
+  "module": "inventory",
+  "screen_id": "SCR-GRN-002",
+  "risk_level": "High",
+  "risk_rationale": "Chứa tính toán tiền tệ BigDecimal HALF_UP, validate chéo số lượng nhập/từ chối/đặt hàng, kiểm tra nhà cung cấp hợp lệ (SUPPLIER/BOTH), sinh mã chứng từ đồng thời GRN-YYYYMM-NNNN và Optimistic Locking @Version khi cập nhật.",
+  "owner_dev": "Nguyen Van Dev (BE)",
+  "owner_fe": "Tran Thi FE (FE)",
+  "owner_qa": "Le Van QA (QA)",
+  "owner_ba": "Pham Thi BA",
+  "base_branch": "develop",
+  "base_commit": "e4f89a2c1b70d3e5a9124f68c0b1d2e3f4a5b6c7",
+  "b1_required": true,
+  "requirement_ids": [
+    "REQ-GRN-004",
+    "REQ-GRN-005",
+    "REQ-GRN-006"
+  ]
+}
