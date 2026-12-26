@@ -44,15 +44,21 @@ function parseArgs(argv) {
 
 function resolvePlaywright(searchRoots) {
   for (const root of searchRoots) {
-    try {
-      const req = createRequire(path.join(root, 'package.json'));
-      return req('playwright');
-    } catch {
-      // Try next candidate root
+    if (!root) continue;
+    for (const pkg of ['playwright', '@playwright/test']) {
+      try {
+        const req = createRequire(path.join(root, 'package.json'));
+        const mod = req(pkg);
+        if (mod && mod.chromium) {
+          return mod;
+        }
+      } catch {
+        // Try next package / candidate root
+      }
     }
   }
   throw new Error(
-    'LAMT1_E2E_PLAYWRIGHT_NOT_FOUND: Install playwright in frontend/ or set NODE_PATH.',
+    'LAMT1_E2E_PLAYWRIGHT_NOT_FOUND: Install playwright or @playwright/test in frontend/ or set NODE_PATH.',
   );
 }
 
@@ -80,9 +86,12 @@ async function main() {
   const headless = isHeadlessMode();
 
   const searchRoots = [
+    process.env.LAMT1_E2E_FRONTEND_DIR || '',
     process.cwd(),
     path.resolve(process.cwd(), 'frontend'),
+    path.resolve(process.cwd(), 'app', 'frontend'),
     path.resolve(process.cwd(), '..', 'frontend'),
+    path.resolve(process.cwd(), '..', 'app', 'frontend'),
     path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')),
   ];
 

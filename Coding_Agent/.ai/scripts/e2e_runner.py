@@ -130,12 +130,26 @@ def run_e2e(
         if base_url:
             cmd.extend(["--url", base_url])
         if script_path:
-            cmd.extend(["--script", str(script_path)])
+            cmd.extend(["--script", str(Path(script_path).resolve())])
         if allow_http_errors:
             cmd.append("--allow-http-errors")
 
     env = os.environ.copy()
     env["LAMT1_E2E_HEADLESS"] = "0" if headed else "1"
+    repos_cfg = Path(agent_root) / ".ai" / "repos.json"
+    if repos_cfg.exists() and not env.get("LAMT1_E2E_FRONTEND_DIR"):
+        try:
+            rcfg = json.loads(repos_cfg.read_text(encoding="utf-8"))
+            drepo = rcfg.get("default_repo", "main")
+            entry = (rcfg.get("repos") or {}).get(drepo) or {}
+            repo_rel = entry.get("path", "")
+            fe_dir = entry.get("frontend_dir", "frontend")
+            if repo_rel:
+                candidate = (Path(agent_root) / repo_rel / fe_dir).resolve()
+                if candidate.exists():
+                    env["LAMT1_E2E_FRONTEND_DIR"] = str(candidate)
+        except Exception:
+            pass
     if extra_headers:
         env["LAMT1_E2E_EXTRA_HEADERS"] = json.dumps(extra_headers)
 
