@@ -16,10 +16,10 @@ class TestPhase0Registry(unittest.TestCase):
         errors = doc_linter.lint_registry(registry_path, check_skills=False, check_scripts=False)
         self.assertEqual(errors, [], f"Registry lint errors: {errors}")
 
-    def test_exact_11_skills_and_12_scripts_declared(self):
+    def test_exact_12_skills_and_13_scripts_declared(self):
         data = json.loads((AGENT_ROOT / ".ai" / "registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(data["skills"]), 11)
-        self.assertEqual(len(data["canonical_scripts"]), 12)
+        self.assertEqual(len(data["skills"]), 12)
+        self.assertEqual(len(data["canonical_scripts"]), 13)
 
     def test_agents_md_stays_compact(self):
         agents_md = AGENT_ROOT / ".ai" / "AGENTS.md"

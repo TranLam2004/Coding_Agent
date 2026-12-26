@@ -374,14 +374,14 @@ class TestPhase9EnterpriseIntegrationAndTuning(unittest.TestCase):
 
         skills_dir = AGENT_ROOT / ".ai" / "skills"
         skill_mds = sorted(skills_dir.glob("*/SKILL.md"))
-        self.assertEqual(len(skill_mds), 11)
+        self.assertEqual(len(skill_mds), 12)
         for sf in skill_mds:
             line_cnt = len(sf.read_text(encoding="utf-8").splitlines())
             self.assertGreaterEqual(line_cnt, 130, f"{sf.parent.name}/SKILL.md too thin ({line_cnt} lines)")
             self.assertLessEqual(line_cnt, 350, f"{sf.parent.name}/SKILL.md exceeds 350 lines ({line_cnt} lines)")
 
         ref_files = sorted(skills_dir.glob("*/references/*.md"))
-        self.assertEqual(len(ref_files), 15, f"Expected 15 Tier-3 references, got {[str(r) for r in ref_files]}")
+        self.assertEqual(len(ref_files), 16, f"Expected 16 Tier-3 references, got {[str(r) for r in ref_files]}")
         for rf in ref_files:
             rcnt = len(rf.read_text(encoding="utf-8").splitlines())
             self.assertGreaterEqual(rcnt, 35, f"{rf} too short ({rcnt} lines)")
@@ -441,7 +441,7 @@ class TestPhase9EnterpriseIntegrationAndTuning(unittest.TestCase):
         ]
         skills_dir = AGENT_ROOT / ".ai" / "skills"
         md_files = sorted(skills_dir.glob("*/SKILL.md")) + sorted(skills_dir.glob("*/references/*.md"))
-        self.assertEqual(len(md_files), 26)
+        self.assertEqual(len(md_files), 28)
         hits = []
         for f in md_files:
             txt = f.read_text(encoding="utf-8")

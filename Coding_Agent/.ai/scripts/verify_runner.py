@@ -158,6 +158,7 @@ def load_repo_build_commands(
     repo_name: Optional[str] = None,
     mode: str = "inner",
     scope: str = "all",
+    include_e2e: bool = False,
 ) -> List[Tuple[str, str, str]]:
     """Read build/test commands from `.ai/repos.json` returning [(subdir, command, compactor_tool)]."""
     repos_file = Path(agent_root) / ".ai" / "repos.json"
@@ -183,6 +184,8 @@ def load_repo_build_commands(
             plan.append((fe_dir, cmds_cfg["fe_inner"], "tsc"))
         if cmds_cfg.get("fe_unit"):
             plan.append((fe_dir, cmds_cfg["fe_unit"], "vitest"))
+        if include_e2e and mode == "pre-mr" and cmds_cfg.get("e2e"):
+            plan.append((fe_dir, cmds_cfg["e2e"], "auto"))
     return plan
 
 
@@ -364,6 +367,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--checkstyle-xml", default="")
     parser.add_argument("--eslint-json", default="")
     parser.add_argument("--vitest-json", default="")
+    parser.add_argument("--e2e-report", default="", help="LamT1 or Playwright E2E JSON report path")
+    parser.add_argument("--e2e", action="store_true", help="Include repos.json e2e command in pre-mr live runs")
     parser.add_argument("--jacoco-xml", default="", help="JaCoCo XML coverage report path")
     parser.add_argument("--vitest-coverage-json", default="", help="Vitest coverage-summary.json path")
     parser.add_argument("--min-coverage-pct", type=float, default=80.0, help="Minimum line coverage percentage")
@@ -394,6 +399,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         reports.append(parse_eslint_json(Path(args.eslint_json).read_text(encoding="utf-8")))
     if args.vitest_json and Path(args.vitest_json).exists():
         reports.append(parse_vitest_json(Path(args.vitest_json).read_text(encoding="utf-8")))
+    if args.e2e_report and Path(args.e2e_report).exists():
+        import e2e_runner
+
+        reports.append(e2e_runner.parse_e2e_report(Path(args.e2e_report).read_text(encoding="utf-8")))
     if args.jacoco_xml and Path(args.jacoco_xml).exists():
         reports.append(
             parse_jacoco_xml(
@@ -423,7 +432,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         for sql_f in sorted(repo_p.rglob("V*__*.sql")):
             reports.append(run_internal_sql_guard(sql_f, strict_profile=strict_sql))
         if args.run_repo_commands:
-            for sub_dir, cmd_str, c_tool in load_repo_build_commands(AGENT_ROOT, mode=args.mode, scope=args.scope):
+            for sub_dir, cmd_str, c_tool in load_repo_build_commands(
+                AGENT_ROOT, mode=args.mode, scope=args.scope, include_e2e=args.e2e
+            ):
                 target_cwd = (repo_p / sub_dir) if (repo_p / sub_dir).exists() else repo_p
                 reports.append(run_live_command(cmd_str, cwd=target_cwd, tool=c_tool, recall_dir=recall_p))
         for cmd in args.live_cmd:

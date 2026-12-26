@@ -1,7 +1,7 @@
 # LamT1_Agent_Coding (V2.1) — Antigravity Workspace Router
 
 This workspace runs **`LamT1_Agent_Coding` (V2.1)** in **Antigravity Native Interactive Mode (Mode A)**.
-All 11 canonical `v2.0.0` skills are mounted automatically from `Coding_Agent/.ai/skills/` via `.agents/skills.json`, and safety rules are enforced by `.agents/hooks.json` (`lamt1-pre-tool-guard`).
+All 12 canonical skills are mounted automatically from `Coding_Agent/.ai/skills/` via `.agents/skills.json`, and safety rules are enforced by `.agents/hooks.json` (`lamt1-pre-tool-guard`).
 
 ## Command-to-Skill Routing Table
 
@@ -20,6 +20,7 @@ When the user invokes any command below (or asks in natural Vietnamese such as `
 | `/gen-fixture <TASK>` | — | `test-data-generator` (`Coding_Agent/.ai/skills/test-data-generator/SKILL.md`) | QA Wave 1: Test fixtures & seed data |
 | `/gen-test <TASK>` | — | `test-generator` (`Coding_Agent/.ai/skills/test-generator/SKILL.md`) | QA Wave 3: Unit/Integration/E2E tests |
 | `/verify-trace <TASK>` | — | `Coding_Agent/.ai/scripts/req_trace_checker.py` | QA Wave 3: Requirement-to-test traceability check |
+| `/verify-e2e <TASK>` | — | `e2e-browser-verifier` (`Coding_Agent/.ai/skills/e2e-browser-verifier/SKILL.md`) | QA Wave 3: Real-browser Playwright E2E verification (`localhost` allowlist, headless default) |
 | `/verify <TASK>` | — | `Coding_Agent/.ai/scripts/verify_runner.py` + `permission_guard.py --mode post` | Wave 3: Build/test/lint/scope/lock verification |
 | `/resume <TASK>` | — | `python -B -m lamt1_agent_coding.cli --mode prompt-pack resume --task <TASK>` | Resume task paused at a Human Gate |
 | `/dev-full <TASK>` | — | Orchestrates `/qa` -> `/plan` -> `/gen-db` -> `/gen-be` + `/gen-fe` -> `/review` + `/verify` | Pauses at mandatory Human Gates |

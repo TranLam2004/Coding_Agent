@@ -14,7 +14,8 @@
     "verify_runner.py",
     "output_packager.py",
     "worktree_manager.py",
-    "merge_queue.py"
+    "merge_queue.py",
+    "e2e_runner.py"
   ],
   "skills": {
     "gate1-qa-analyzer": {
@@ -297,6 +298,30 @@
       ],
       "blocked_docs": [
         "docs/A6-testing/03-test-data-convention.md"
+      ]
+    },
+    "e2e-browser-verifier": {
+      "cluster": "qa",
+      "command": "/verify-e2e",
+      "model_tier": "pro",
+      "skill_file": ".ai/skills/e2e-browser-verifier/SKILL.md",
+      "docs": [
+        "docs/A5-design-guide/03-requirement-id-rules.md",
+        "docs/A6-testing/01-test-guideline.md",
+        "governance/03-permission-matrix.md",
+        "governance/05-build-test-commands.md"
+      ],
+      "task_inputs": [
+        "00-task-meta.json",
+        "02-acceptance-criteria.md",
+        "06-ui-spec.md",
+        "09-b1-test-scenarios.md"
+      ],
+      "blocked_docs": [
+        "docs/A2-guidelines/01-coding-guideline-be.md",
+        "docs/A3-common-framework/01-common-public-api.md",
+        "docs/A4-database/01-current-schema.sql",
+        "docs/A4-database/03-migration-rules.md"
       ]
     }
   }

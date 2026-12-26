@@ -30,6 +30,7 @@ REQUIRED_SKILLS = {
     "conflict-resolver",
     "patch-fixer",
     "two-stage-reviewer",
+    "e2e-browser-verifier",
 }
 
 

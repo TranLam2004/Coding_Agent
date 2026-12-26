@@ -34,6 +34,8 @@ ALL_16_COMMANDS = [
     "run-task",
 ]
 
+ALL_17_COMMANDS = ALL_16_COMMANDS + ["verify-e2e"]
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -107,6 +109,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_tr.add_argument("--test-root", default=None)
     p_tr.add_argument("--enforce-inline", action="store_true")
     p_tr.add_argument("--format", choices=["md", "json"], default="json")
+
+    p_e2e = _add_task_cmd("verify-e2e", "Wave 3: Real-browser Playwright E2E verification (localhost allowlist)")
+    p_e2e.add_argument("--base-url", default="", help="Local target URL (http://localhost:5173)")
+    p_e2e.add_argument("--script", default=None, help="Optional custom E2E verification .mjs script")
+    p_e2e.add_argument("--headed", action="store_true", help="Show browser window (default: headless)")
+    p_e2e.add_argument("--detect-only", action="store_true", help="Detect active local dev servers only")
+    p_e2e.add_argument("--allow-http-errors", action="store_true", help="Do not fail on HTTP >= 400")
 
     # Shared (2)
     p_ver = _add_task_cmd("verify", "Run deterministic build/lint/test verifier (inner or pre-mr)")
@@ -205,6 +214,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             source_root=Path(args.source_root) if args.source_root else None,
             test_root=Path(args.test_root) if args.test_root else None,
             enforce_inline=args.enforce_inline,
+        )
+    elif cmd == "verify-e2e":
+        out = orch.cmd_verify_e2e(
+            args.task,
+            base_url=args.base_url,
+            script_path=Path(args.script) if args.script else None,
+            headed=args.headed,
+            detect_only=args.detect_only,
+            allow_http_errors=args.allow_http_errors,
         )
     elif cmd == "verify":
         out = orch.cmd_verify(

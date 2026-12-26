@@ -572,6 +572,57 @@ class CodingAgentOrchestrator:
 
     # ---------------- SHARED COMMANDS (2) ----------------
 
+    def cmd_verify_e2e(
+        self,
+        task_id: str,
+        base_url: str = "",
+        script_path: Optional[Path] = None,
+        headed: bool = False,
+        detect_only: bool = False,
+        allow_http_errors: bool = False,
+    ) -> Dict:
+        """Wave 3 real-browser E2E verifier: compiles JIT packet and optionally executes e2e_runner."""
+        from e2e_runner import run_e2e, validate_local_url
+
+        if base_url:
+            validate_local_url(base_url)
+
+        self._preflight(task_id)
+        skill_res = self._run_skill(
+            "e2e-browser-verifier",
+            task_id,
+            extra_meta={
+                "base_url": base_url,
+                "headed": headed,
+                "detect_only": detect_only,
+            },
+        )
+        e2e_result: Optional[Dict] = None
+        if base_url or script_path or detect_only:
+            e2e_result = run_e2e(
+                task_id=task_id,
+                base_url=base_url,
+                script_path=script_path,
+                headed=headed,
+                allow_http_errors=allow_http_errors,
+                detect_only=detect_only,
+                agent_root=self.agent_root,
+            )
+
+        return {
+            "command": "verify-e2e",
+            "task_id": task_id,
+            "wave": "wave3-e2e-browser",
+            "headless": not headed,
+            "status": (
+                "PASS"
+                if (e2e_result and e2e_result.get("passed"))
+                else ("FAIL" if e2e_result is not None and not detect_only else "E2E_READY")
+            ),
+            "e2e": e2e_result,
+            **skill_res,
+        }
+
     def cmd_verify(
         self,
         task_id: str,

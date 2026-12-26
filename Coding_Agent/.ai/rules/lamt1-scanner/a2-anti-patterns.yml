@@ -171,3 +171,11 @@ rules:
     ast_check: tsx_nested_links
     message: "Nested interactive links (<a> / <Link> inside <a> / <Link>) cause React hydration and accessibility errors."
     fix_hint: "Flatten link structure or use a button/row click handler for secondary actions."
+
+  # ---------------- E2E BROWSER VERIFICATION GUARDS ----------------
+  - id: lamt1-e2e-no-wait-for-timeout
+    extensions: [.ts, .tsx, .js, .mjs]
+    severity: error
+    regex: '\.waitForTimeout\s*\('
+    message: "[LamT1FloorGuard / E2E] Forbidden arbitrary sleep page.waitForTimeout(...); causes flaky browser tests."
+    fix_hint: "Use web-first assertions (expect(locator).toBeVisible()) or page.waitForResponse(...) / waitForURL(...)."
